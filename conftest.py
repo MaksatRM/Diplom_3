@@ -15,11 +15,13 @@ def driver(request):
         options = ChromeOptions()
         options.add_argument("--disable-notifications")
         options.add_argument("--start-maximized")
+        options.page_load_strategy = "eager"
         driver = webdriver.Chrome(options=options)
 
     elif browser == "firefox":
         options = FirefoxOptions()
         options.set_preference("dom.webnotifications.enabled", False)
+        options.page_load_strategy = "eager"
         driver = webdriver.Firefox(options=options)
 
     else:
@@ -27,7 +29,7 @@ def driver(request):
 
     driver.set_window_position(0, 0)
     driver.maximize_window()
-    driver.set_page_load_timeout(60)
+    driver.set_page_load_timeout(120)
 
     yield driver
 

@@ -3,7 +3,6 @@ import allure
 from pages.main_page import MainPage
 from pages.feed_page import FeedPage
 from data import TestData
-import urls
 
 
 @allure.feature("Основная функциональность")
@@ -19,7 +18,7 @@ class TestMainFunctionality:
         main_page = MainPage(driver)
 
         assert main_page.is_main_page_opened()
-        assert driver.current_url == urls.BASE_URL + "/"
+        assert main_page.is_main_page_url_opened()
 
     @allure.title("Переход по клику на Лента заказов")
     def test_click_order_feed_opens_feed_page(self, driver):
@@ -31,7 +30,7 @@ class TestMainFunctionality:
         feed_page = FeedPage(driver)
 
         assert feed_page.is_feed_page_opened()
-        assert "/feed" in driver.current_url
+        assert feed_page.is_feed_page_url_opened()
 
     @allure.title("Открытие всплывающего окна с деталями ингредиента")
     def test_click_ingredient_opens_details_modal(self, driver):

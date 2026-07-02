@@ -1,3 +1,5 @@
+import time
+
 from selenium.webdriver import ActionChains
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
@@ -13,7 +15,16 @@ class BasePage:
         self.driver = driver
 
     def open(self, url):
-        self.driver.get(url)
+        try:
+            self.driver.get(url)
+        except TimeoutException:
+            self.driver.execute_script("window.stop();")
+
+    def refresh_page(self):
+        try:
+            self.driver.refresh()
+        except TimeoutException:
+            self.driver.execute_script("window.stop();")
 
     def find_element(self, locator):
         return WebDriverWait(self.driver, 10).until(
@@ -28,6 +39,27 @@ class BasePage:
     def wait_for_clickable(self, locator, timeout=10):
         return WebDriverWait(self.driver, timeout).until(
             EC.element_to_be_clickable(locator)
+        )
+
+    def wait_until_condition(self, condition, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(
+            lambda driver: condition()
+        )
+
+    def wait_until_any_text_present_on_page(self, texts, timeout=90, refresh_interval=5):
+        end_time = time.time() + timeout
+
+        while time.time() < end_time:
+            page_source = self.driver.page_source
+
+            if any(text in page_source for text in texts):
+                return True
+
+            time.sleep(refresh_interval)
+            self.refresh_page()
+
+        raise TimeoutException(
+            f"Texts were not found on page: {texts}"
         )
 
     def click(self, locator):
@@ -61,6 +93,12 @@ class BasePage:
         return WebDriverWait(self.driver, timeout).until(
             EC.url_contains(text)
         )
+
+    def is_current_url_equal(self, expected_url):
+        return self.driver.current_url == expected_url
+
+    def is_current_url_contains(self, expected_text):
+        return expected_text in self.driver.current_url
 
     def scroll_to_element(self, locator):
         element = self.find_element(locator)

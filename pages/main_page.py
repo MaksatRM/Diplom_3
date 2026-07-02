@@ -1,7 +1,6 @@
 import re
 
 from selenium.common.exceptions import TimeoutException
-from selenium.webdriver.support.wait import WebDriverWait
 
 from pages.base_page import BasePage
 from locators import HeaderLocators, MainPageLocators
@@ -23,6 +22,9 @@ class MainPage(BasePage):
     def is_main_page_opened(self):
         return self.is_visible(MainPageLocators.MAIN_HEADER)
 
+    def is_main_page_url_opened(self):
+        return self.is_current_url_equal(urls.BASE_URL + "/")
+
     def click_ingredient(self, ingredient_name):
         self.click(MainPageLocators.ingredient_card(ingredient_name))
 
@@ -40,8 +42,9 @@ class MainPage(BasePage):
         return int(counter_text)
 
     def wait_counter_greater_than(self, ingredient_name, old_value, timeout=15):
-        WebDriverWait(self.driver, timeout).until(
-            lambda driver: self.get_ingredient_counter(ingredient_name) > old_value
+        self.wait_until_condition(
+            lambda: self.get_ingredient_counter(ingredient_name) > old_value,
+            timeout
         )
 
     def add_ingredient_to_order(self, ingredient_name):
